@@ -154,7 +154,7 @@ This does not hurt on the test machine: `sh test/youtube.sh play` gives 1.00x wi
 The WEB client answers `UNPLAYABLE`, and still returns the title, author, channel, duration, date, live flag and thumbnails, in about 1.2 KB. Three things to know:
 
 - The thumbnails depend on the user agent: a Chrome one gets `.webp`, the Safari one gets `.jpg`.
-- The largest thumbnail can have a `?sqp=` parameter that gives a smaller image, so the backend removes it. 6 of 7 test covers stay byte-identical, the 7th is 68.5 KB against 69.7 KB.
+- The largest thumbnail can have a `?sqp=` parameter that gives a smaller image, so the backend removes it. 6 of 7 test covers stay byte-identical, the 7th is 68.5 KB against 69.7 KB. Since 1.0.138 a localized thumbnail keeps it: `vi_lc/<id>/maxresdefault_en-US.jpg` answers 404 without its `?sqp=` (2026-12-02, `1vXLh1HwrYA` and `RKZCLwix8Wg`), which left a loaded track with no cover.
 - A live video now gets `type: live`. It got `track` from the watch page, because the check for `hlsManifestUrl` no longer matched there.
 
 On a network YouTube flags the request is refused, and there is no metadata, which is also what the watch page gives since 1.0.131.
