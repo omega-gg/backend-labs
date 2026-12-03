@@ -1,0 +1,72 @@
+# VBML 1.0.1
+#--------------------------------------------------------------------------------------------------
+# Properties
+#--------------------------------------------------------------------------------------------------
+
+type: backend
+
+source: https://raw.githubusercontent.com/omega-gg/backend/master/monkeyplus.vbml
+
+api: 1.0.1
+
+version: 1.0.3
+
+title: MonkeyPlus
+
+host: zfwflamgkwyaupbxfnno.supabase.co
+
+cover: /cover/monkeyplus.png
+
+account:
+    url: https://get.omega.gg/monkeyplus
+    feeds: |
+        All
+        MotionBox
+        MotionMonkey
+
+validate: ^zfwflamgkwyaupbxfnno.supabase.co
+
+#--------------------------------------------------------------------------------------------------
+# Routines
+#--------------------------------------------------------------------------------------------------
+
+CREATE_QUERY: |
+    # NOTE: The history of the account: 'all', 'motionbox' or 'motionmonkey'.
+    IF (EQUAL method "view")
+        # NOTE: The account playlists pass their label, MotionMonkey passes 'q'.
+        IF (NOT_EQUAL label "")
+            SET q label
+        FI
+        SET url "https://zfwflamgkwyaupbxfnno.supabase.co/rest/v1/rpc/history_urls"
+        IF (EQUAL q "motionbox")
+            SET url (APPEND url "?p_app=motionbox")
+            SET queryData (LIST "MonkeyPlus - MotionBox Tracks")
+        ELIF (EQUAL q "motionmonkey")
+            SET url (APPEND url "?p_app=motionmonkey")
+            SET queryData (LIST "MonkeyPlus - MotionMonkey Tracks")
+        ELSE
+            SET queryData (LIST "MonkeyPlus - All Tracks")
+        FI
+        # NOTE: The query is fetched with the headers of the account.
+        SET type "account"
+    ELIF (EQUAL method "remove")
+        # NOTE: 'q' holds the keys as a json list, 'all' removes them from every app.
+        SET url "https://zfwflamgkwyaupbxfnno.supabase.co/rest/v1/rpc/history_remove"
+        IF (EQUAL label "all")
+            SET body (APPEND '{"p_keys": ' q '}')
+        ELSE
+            SET body (APPEND '{"p_keys": ' q ', "p_app": "' label '"}')
+        FI
+        SET type "account"
+    FI
+
+EXTRACT_PLAYLIST: |
+    SET data (READ data "utf-8")
+    SET title (LIST_GET queryData 0)
+    # NOTE: An account playlist has the cover of the backend.
+    SET cover "https://raw.githubusercontent.com/omega-gg/backend/master/cover/monkeyplus.png"
+    SET list (JSON_SPLIT data)
+    FOREACH list data
+        HASH_SET track "source" (JSON_EXTRACT data "url")
+        LIST_APPEND tracks track
+    END
