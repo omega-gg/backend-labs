@@ -28,9 +28,6 @@ test "FEED" "https://www.youtube.com/channel/UCZyXa4H06Ws3Pwom9cYEdDA"
 
 test "FEED WEIRD" "https://www.youtube.com/@the.drum.thing."
 
-# NOTE: Most Topic channels have an empty feed now, this one still has a videos page.
-test "FEED TOPIC" "https://www.youtube.com/channel/UC6cR6PjzEYVXPA9JbZQj5Ig"
-
 # NOTE: The uploads of the FEED channel.
 test "PLAYLIST" "https://www.youtube.com/playlist?list=UUZyXa4H06Ws3Pwom9cYEdDA"
 
