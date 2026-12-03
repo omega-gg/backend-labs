@@ -154,3 +154,5 @@ test "SEARCH TRACKS" "vbml:run?backend=youtube&method=search&label=tracks&q=chil
 
 play "TRACK" "https://www.youtube.com/watch?v=aqz-KE-bpKQ" 2160
 ```
+
+When you add, change or remove a case, apply it to `clientVBML/test/<backend>.sh` too, so its tests stay relevant. Its runner only checks that clientVBML exits with 0, so a case it can't express, like `test_failure`, stays here.
