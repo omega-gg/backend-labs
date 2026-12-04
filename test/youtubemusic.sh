@@ -20,7 +20,7 @@ test "ALBUM" "https://music.youtube.com/browse/MPREb_K8qWMWVqXGi"
 
 test "ARTIST" "https://music.youtube.com/channel/UCRr1xG_2WIDs18a6cIiCxeA"
 
-# NOTE: This artist has no playlist with all its songs, so we get the songs of its page.
+# NOTE: This artist has no playlist with all its songs so we get the songs of its page.
 test "ARTIST TOP SONGS" "https://music.youtube.com/channel/UCNtvR79soaVgZnemtlsQmEw"
 
 test "COVER" "vbml:run?backend=youtubemusic&method=cover&label=Daft Punk&q=One More Time.mp3"
