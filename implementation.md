@@ -130,6 +130,7 @@ A track costs 3 requests on first play: `sw.js_data` for `visitorData` (the watc
 - **Not needed for VISIONOS:** `signatureTimestamp` and `html5Preference`, the script sends neither.
 - **In `sw.js_data`:** the value is at `[0][2][0][0][13]`, after stripping the `)]}'` prefix.
 - **Client version:** both 1.02, in `youtube.vbml`, and 1.04, in the script, work with the Safari user agent.
+- **Track spacing:** `QUERY_TRACK` sets `delay`, which spaces the queries to one host within one process, against the 429 `Too Many Requests`. It went from 1 s to 200 ms in 1.0.135, so a playlist loads its tracks faster. The 429 rate at 200 ms is not measured.
 - **Check `videoDetails.videoId`:** yt-dlp and NewPipeExtractor both report YouTube substituting another video when rate limiting an IP.
 
 ### Throttling
@@ -171,6 +172,10 @@ Searches are moving the same way. On 2026-11-21, about 1 search in 15 to 20 list
 
 Live sources come from a second request with the ANDROID client. `sh test/measure-youtube-live.sh` shows why: the VISIONOS manifest is `demuxed/1`, with video only and separate audio tracks, and the ANDROID one has both together. Skipping that request would save about 0.15 s, for parsing and syncing separate audio, so the backend keeps it. A live video plays 60 s at 1.00x with no buffering.
 
+### Account
+
+Since 1.0.136 the account uses the YouTube TV sign-in, the OAuth device flow: `login` gets a code that the user enters on the link page, `poll` waits at the given interval, plus 5 s on `slow_down`, then `name` reads the account name once. `refresh` keeps the same refresh token, and `logout` revokes it with the token in the body, so it stays out of the logs. History and Subscriptions are feeds and Recommendations a playlist, all `view` queries to `browse`, which only answers them for the TVHTML5 client with the bearer token. They read the `tileRenderer` videos, skip channels, shorts and duplicates, and load 5 pages. Subscriptions skips its `Most relevant` shelf. A video watched in part gets `#t=` to resume. None of this is in the tests, they have no account.
+
 ### Known issues in youtube.vbml
 
 - The comment above the `UNPLAYABLE` fallback mentions `ANDROID_VR`, and the code uses ANDROID.
@@ -189,6 +194,7 @@ Live sources come from a second request with the ANDROID client. `sh test/measur
 - **Last.fm:** removed in index 1.0.299. Every page answered a 3 KB challenge page, and its API needs a key. Youtube Music replaces it, for music search and audio covers.
 - **Youtube Music:** InnerTube `search` and `browse` on `music.youtube.com` with `WEB_REMIX`, no key needed. The `params` of a search pick songs, albums or artists. Tracks point at `www.youtube.com/watch?v=`, so playback, metadata and related stay with `youtube`. An album takes 1 request, and its tracks have no thumbnail of their own, so they get the album cover. An artist takes 2, because its page only lists the top songs, with a `VL` playlist for the rest when there is one. Thumbnails hold their size, so `w60-h60` can become `w544-h544`. Links to `music.youtube.com/watch` are not handled. From `sh test/youtubemusic.sh`, 2026-11-04: 0.6 to 1.2 s per query.
 - **IPTV:** iptv-org moved the logos out of `channels.json` to `logos.json`, 846 KB, so a search takes a third request since 1.0.10. About 1.4% of the logos are SVG, which may not display. A search matches channel ids, so `cnn` also finds `RCNNovelas`.
+- **MonkeyPlus:** the history our apps push to a Supabase project, for a signed-in account. `view` lists the tracks of `all`, `motionbox` or `motionmonkey`, and `remove` posts a json list of keys, for one app or all. Both are `type account` queries, fetched with the headers of the account, so there is no test.
 - **TikTok:** see below.
 
 ### TikTok
