@@ -56,15 +56,31 @@ Qt=$(ls -d ../3rdparty/$platform/Qt/*/ | tail -1)
 
 bin=../bin
 
-mkdir -p $bin/tls
+mkdir -p $bin/tls $bin/platforms $bin/QtQuick $bin/QtQml
 
-cp bin/* $bin 2> /dev/null || true
+# NOTE: bin holds the webview folder of WLoaderWeb.
+cp -r bin/* $bin 2> /dev/null || true
 
-cp "$Qt"bin/Qt6Core.dll        $bin
-cp "$Qt"bin/Qt6Core5Compat.dll $bin
-cp "$Qt"bin/Qt6Network.dll     $bin
-cp "$Qt"bin/Qt6Qml.dll         $bin
-cp "$Qt"bin/Qt6Xml.dll         $bin
+cp "$Qt"bin/Qt6Core.dll            $bin
+cp "$Qt"bin/Qt6Core5Compat.dll     $bin
+cp "$Qt"bin/Qt6Network.dll         $bin
+cp "$Qt"bin/Qt6Qml.dll             $bin
+cp "$Qt"bin/Qt6Xml.dll             $bin
+cp "$Qt"bin/Qt6Gui.dll             $bin
+cp "$Qt"bin/Qt6OpenGL.dll          $bin
+cp "$Qt"bin/Qt6Quick.dll           $bin
+cp "$Qt"bin/Qt6Widgets.dll         $bin
+cp "$Qt"bin/Qt6QmlMeta.dll         $bin
+cp "$Qt"bin/Qt6QmlModels.dll       $bin
+cp "$Qt"bin/Qt6QmlWorkerScript.dll $bin
+cp "$Qt"bin/Qt6WebView*.dll        $bin
 
 cp "$Qt"plugins/tls/qopensslbackend.dll  $bin/tls
 cp "$Qt"plugins/tls/qschannelbackend.dll $bin/tls
+
+cp "$Qt"plugins/platforms/qwindows.dll $bin/platforms
+
+cp "$Qt"qml/QtQuick/qtquick2plugin.dll "$Qt"qml/QtQuick/qmldir $bin/QtQuick
+
+cp -r "$Qt"qml/QtQml/WorkerScript $bin/QtQml
+cp -r "$Qt"qml/QtWebView          $bin
