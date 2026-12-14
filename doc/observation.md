@@ -1,0 +1,35 @@
+# Observations
+
+Measures and findings behind the choices in `implementation.md`, dated.
+
+## YouTube streams, 2026-12-14
+
+References pulled on 2026-12-14: yt-dlp `66f1f42f8`, 117 new commits. The client versions didn't
+change. yt-dlp now falls back to `ios_producer` for made-for-kids videos that `visionos` refuses,
+and adds `android` for the muxed HLS of live streams, as the backend already does. Its client
+notes still mark ANDROID streams as needing a PO token over HTTPS, and `ios_producer` as H.264 and
+AAC only, with no token policy.
+
+Method: curl, one player request per client, then 1 MB ranges at 0, 25, 50, 75 and 99% of a
+stream, from a home connection with IPv4 only.
+
+- **VISIONOS:** no 403 on 4 videos, and a 54 MB stream read whole in 10 MB ranges like the
+  player does.
+- **Made for kids:** VISIONOS answers `UNPLAYABLE` on `XqZsoesa55w`, so the backend falls back to
+  ANDROID 20.10.38. Those streams answer 403: itag 136 from 50%, itag 140 from 25%, itag 251 from
+  the start. IOS_PRODUCER 0.147.945 answers 206 at every offset for both itag 136 and 140.
+- **ANDROID on a regular video:** `dQw4w9WgXcQ` answered 206 at every offset, so enforcement is
+  selective, as yt-dlp noted for ANDROID_VR before it failed everywhere.
+- **Safe mode:** it reads only the muxed `formats` of ANDROID. They were empty on 5 of 6 playable
+  videos, only `dQw4w9WgXcQ` had itag 18, so safe mode has no sources for most videos. ANDROID
+  21.26.364 is the same. VISIONOS, IOS and IOS_PRODUCER have no muxed formats either.
+- **HLS for ordinary videos:** VISIONOS and IOS_PRODUCER return a `hlsManifestUrl`, IOS doesn't.
+  Its variants are H.264 from 144p to 720p60, with the AAC audio in separate `EXT-X-MEDIA`
+  renditions, so it's not muxed either. Its segments answered 200 at the start, middle and end.
+- **VISIONOS experiment:** the occasional 403 on ordinary videos comes with `52227522` in the
+  `fexp` parameter of the stream URLs. With it, the first 1 KB still answers 206, and 1 MB ranges
+  answer 403 at any offset. On 9 requests with a new `visitorData` each, all 3 that had it
+  answered 403 at 25%, and the 6 without answered 206. `52227521` looks like its control.
+  Whether it sticks to a `visitorData`, which the backend keeps for the session, is not checked:
+  every request had a new one. IOS_PRODUCER answered 206 on 8
+  requests, one of them with `52227522`. `test/youtube.sh stream` caught it on `TRACK 1080`.

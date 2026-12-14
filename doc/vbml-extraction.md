@@ -64,7 +64,7 @@ Done: the repeated requests, `expiry`, `sw.js_data`, metadata from the player re
 
 Still open, each only for a measurable gain:
 
-1. **Client strings.** Move VISIONOS to 1.04. Test ANDROID in safe mode (Chromecast uses it), now 20.10.38 against yt-dlp's 21.26.364, where yt-dlp notes a PO token requirement except for itag 18.
+1. **Client strings.** Move VISIONOS to 1.04.
 2. **`$fields` on the source POST.** Add a `videoDetails.videoId` check, because YouTube can substitute another video when rate limiting.
 3. **Format selection.** AV1 plays smoothly on the test machine, so this only matters for machines without AV1 hardware decoding and for VLC.
 

@@ -108,10 +108,11 @@ Client landscape on 2026-11-04, from yt-dlp, NewPipeExtractor and YoutubeExplode
 | VISIONOS | 1.04 (NewPipe), 1.02 (others) | no | no | The only no JS, no token client. All three projects rely on it. No made-for-kids videos |
 | ANDROID | 21.26.364 | no | yes, except itag 18 | Kids fallback in YoutubeExplode, with one muxed itag 18 |
 | IOS | 21.26.4 | no | yes | |
+| IOS_PRODUCER | 0.147.945 | no | no | H.264 and AAC only. Kids fallback in yt-dlp since 2026-11-20 |
 | ANDROID_VR | 1.65.10 | no | yes | Returning 403 on all formats since 2026-08-17 |
 | TVHTML5 (samsung) | 5.20260707 | yes | no | Default in yt-dlp since 2026-10-10 |
 
-VISIONOS is a single point of failure. `android_vr` went from working to 403 in a day. `pull.sh` reports upstream changes to client definitions so that we notice early.
+VISIONOS is a single point of failure. `android_vr` went from working to 403 in a day. `pull.sh` reports upstream changes to client definitions so that we notice early. The backend asks VISIONOS, and IOS_PRODUCER when VISIONOS answers `UNPLAYABLE`, like made-for-kids videos, and in safe mode, which Sky uses to cast to a Chromecast from VLC builds. Since 1.0.141 safe mode gets separate H.264 video and AAC audio: YouTube rarely lists a muxed format now. Live sources still come from ANDROID, see Live. The stream checks behind this, 2026-12-14, are in `doc/observation.md`.
 
 VISIONOS responses have direct `url` fields with no `signatureCipher` and no `n`, so no JS is needed for ordinary public videos. They have no muxed formats (`formats` was empty in the 17 playable recordings in NewPipeExtractor, and in our 2 samples) and no `microformat`, so no upload date.
 
@@ -129,7 +130,7 @@ A track costs 3 requests on first play: `sw.js_data` for `visitorData` (the watc
 
 - **`visitorData` is required:** VISIONOS returns `LOGIN_REQUIRED` without it.
 - **Fallback:** if the value from `sw.js_data` doesn't work, the player answers `LOGIN_REQUIRED` and the backend gets a new one from the watch page. Tested by pointing it at another URL: it costs 2 more requests, and metadata and sources stay correct.
-- **ANDROID:** it also works without `signatureTimestamp`, in `sh test/measure-youtube.sh`. clientVBML can't reach safe mode, so the backend path itself is not tested.
+- **Safe mode:** clientVBML can't reach it, so that path is only tested through the made-for-kids fallback, which asks the same client.
 - **Not needed for VISIONOS:** `signatureTimestamp` and `html5Preference`, the script sends neither.
 - **In `sw.js_data`:** the value is at `[0][2][0][0][13]`, after stripping the `)]}'` prefix.
 - **Client version:** both 1.02, in `youtube.vbml`, and 1.04, in the script, work with the Safari user agent.
