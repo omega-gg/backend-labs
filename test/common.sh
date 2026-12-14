@@ -402,7 +402,7 @@ test()
             details="wrong cover"
         fi;;
     COVER*)
-        if ! has '^cover: .'; then
+        if ! has '^cover: http'; then
 
             status="FAIL"
 

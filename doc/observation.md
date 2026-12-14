@@ -31,5 +31,16 @@ stream, from a home connection with IPv4 only.
   answer 403 at any offset. On 9 requests with a new `visitorData` each, all 3 that had it
   answered 403 at 25%, and the 6 without answered 206. `52227521` looks like its control.
   Whether it sticks to a `visitorData`, which the backend keeps for the session, is not checked:
-  every request had a new one. IOS_PRODUCER answered 206 on 8
-  requests, one of them with `52227522`. `test/youtube.sh stream` caught it on `TRACK 1080`.
+  every request had a new one. IOS_PRODUCER answered 206 on 8 requests, one of them with
+  `52227522`. `test/youtube.sh stream` caught it on `TRACK 1080`.
+
+## TMDB covers, 2026-12-14
+
+Both covers were broken, and the movie `COVER` case still passed, because it only checked that a
+cover was there. It needs an absolute URL now, and `COVER EPISODE` tests the show path.
+
+- **Movie:** the backdrops page now starts with a sort menu whose links also have
+  `class="block`, so the cover was the relative link of that menu. The images now link straight to
+  `image.tmdb.org/t/p/original/`, and the first one is the cover.
+- **Show:** the results of `search/tv` sit in `<div id="tv_results" class="search_results tv">`,
+  so a match on `<div class="search_results tv` found nothing.

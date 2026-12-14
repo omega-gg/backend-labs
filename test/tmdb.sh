@@ -34,4 +34,7 @@ test "SEARCH TRACKS" "vbml:run?backend=tmdb&method=search&label=tracks&q=Star Wa
 
 test "COVER" "vbml:run?backend=tmdb&method=cover&q=Modern Times 1936.mp4"
 
+test "COVER EPISODE" \
+     "vbml:run?backend=tmdb&method=cover&label=The Mandalorian&q=The Mandalorian S01E01.mkv"
+
 finish
