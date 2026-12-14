@@ -44,3 +44,17 @@ cover was there. It needs an absolute URL now, and `COVER EPISODE` tests the sho
   `image.tmdb.org/t/p/original/`, and the first one is the cover.
 - **Show:** the results of `search/tv` sit in `<div id="tv_results" class="search_results tv">`,
   so a match on `<div class="search_results tv` found nothing.
+
+## Facebook sources, 2026-12-14
+
+The CI failed on facebook `TRACK` from the scheduled run of 2026-12-10 on, with no sources. The
+embed page and the watch page now give `dash_manifest`, `dash_manifest_url` and
+`dash_manifest_xml_string` as null without a login, locally and on the CI. That manifest held VP9
+or AV1 up to 1080p.
+
+- **What's left:** on 6 videos of the test feed, `sd_src` is on all 6, 640 wide in its
+  `vencode_tag`, and `hd_src` on 3, 1280 wide. The watch page has MP4 links too, as
+  `browser_native_sd_url` and `browser_native_hd_url`.
+- **yt-dlp:** its recent Facebook changes are about logged-in users, with browser impersonation for
+  the tahoe request, nothing for this.
+- **Gone video:** its embed page has neither field, so both are checked before use.

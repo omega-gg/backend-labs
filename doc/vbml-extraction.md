@@ -83,7 +83,7 @@ Still open, each only for a measurable gain:
 - **SoundCloud:** the feed is fixed.
 - **TikTok:** web route and channels in 1.0.12, it requires the Sky changes in `implementation.md`, so it goes public after them. A channel stops at 15 videos for now.
 - **Youtube Music:** replaces Last.fm, with tracks, albums and artists. Tracks play through `youtube`.
-- **Facebook:** sources fixed in 1.0.11, from the embed page, and related titles in 1.0.12.
+- **Facebook:** sources fixed in 1.0.11, from the embed page, related titles in 1.0.12, and MP4 sources in 1.0.13, the DASH manifest needing a login.
 - **Internet Archive:** new in index 1.0.304, with tracks and albums. It has creator feeds. Still open: a feed for a collection, which needs paging on large ones, and a playlist for video items with several videos.
 - **Blocked:** Vimeo sources, see `implementation.md`.
 
