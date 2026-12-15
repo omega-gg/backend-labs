@@ -58,3 +58,21 @@ or AV1 up to 1080p.
 - **yt-dlp:** its recent Facebook changes are about logged-in users, with browser impersonation for
   the tahoe request, nothing for this.
 - **Gone video:** its embed page has neither field, so both are checked before use.
+
+## Internet Archive servers, 2026-12-15
+
+- **CI:** `archive TRACK AUDIO` failed at the stream level with http 000, and locally too. Its
+  source was on `ia600405.us.archive.org`, the `d1` of the item, which didn't answer in 20 s. The
+  item's `server` and `workable_servers` were `ia800405.us.archive.org`.
+- **Wrong folder:** the answer lists `alternate_locations` first, with their own `server` and
+  `dir`. So the first `dir` was `/0/items/<item>` of `dn720301.ca.archive.org`, where `d1` uses
+  `/2/items/<item>`, and the source mixed both.
+- **Half an hour later:** `ia600405` answered again, 206 with `/2/items/<item>` and 502 with
+  `/0/items/<item>`, the folder the backend used. Its `workable_servers` still only listed
+  `ia800405.us.archive.org`.
+- **Redirect cost:** over 6 alternate runs, the first 64 KB took 0.84 to 0.91 s on `d1` with its
+  folder, and 1.48 to 1.74 s through `download/<item>/<file>`, once 3.2 s. The redirect alone took
+  0.53 to 0.62 s, to `ia800405` or `dn720301.ca`, which answered in about 1.2 s directly.
+- **yt-dlp:** in `reference/yt-dlp/yt_dlp/extractor/archiveorg.py`, its formats and thumbnails
+  are `https://archive.org/download/<item>/<file>` too, from the `files` of `metadata/<item>`, and
+  it never reads `d1`, `server` or `dir`.
