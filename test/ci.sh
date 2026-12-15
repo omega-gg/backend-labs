@@ -4,7 +4,7 @@ set -e
 # Runs what the CI runs, on Windows. It builds clientVBML when clientVBML or Sky changed, and
 # compares the results with the CI baseline.
 #
-# Usage: sh ci.sh [extract | stream | throttle | measure]
+# Usage: sh ci.sh [stream | extract | throttle | measure]
 
 #--------------------------------------------------------------------------------------------------
 # Settings
@@ -12,7 +12,7 @@ set -e
 
 root=$(dirname "$(dirname "$(readlink -f "$0")")")
 
-level=${1:-extract}
+level=${1:-stream}
 
 source="https://github.com/omega-gg"
 

@@ -105,8 +105,8 @@ sh test/all.sh baseline
 The workflow in `.github/workflows/test.yml` is a thin wrapper around this script, which you can run yourself:
 
 ```sh
-sh test/ci.sh                   # builds clientVBML if needed, then runs the tests
-sh test/ci.sh stream            # with a level
+sh test/ci.sh                   # builds clientVBML if needed, then runs the stream level
+sh test/ci.sh extract           # with another level
 sh test/ci.sh measure           # how YouTube treats this network, with measure-youtube.sh
 ```
 
@@ -114,6 +114,7 @@ It runs on every push and pull request, and once a day because sites change on t
 
 - It tests the `vbml` folder of this repository, so a fix gets tested as soon as it's pushed here, long before it reaches a player.
 - It takes a while the first time, then clientVBML is only built again when clientVBML or Sky changes.
+- It runs the `stream` level, so a source that answers 403 or 404 fails it.
 - There is no `play` level, because it needs a Sky-runtime build and a screen.
 - On GitHub, the results are in the `results` artifact of each run.
 

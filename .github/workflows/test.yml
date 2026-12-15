@@ -13,7 +13,7 @@ on:
         description: Test level
         type: choice
         options: [extract, stream, throttle, measure]
-        default: extract
+        default: stream
 
 jobs:
   test:
@@ -31,7 +31,7 @@ jobs:
 
       - shell: bash
         env:
-          LEVEL: ${{ inputs.level || 'extract' }}
+          LEVEL: ${{ inputs.level || 'stream' }}
         run: sh test/ci.sh "$LEVEL"
 
       # NOTE: We keep the build even when a test fails.
