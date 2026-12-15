@@ -115,6 +115,7 @@ It runs on every push and pull request, and once a day because sites change on t
 - It tests the `vbml` folder of this repository, so a fix gets tested as soon as it's pushed here, long before it reaches a player.
 - It takes a while the first time, then clientVBML and Sky-runtime are only built again when one of them or Sky changes.
 - It runs the `play` level, so a source that answers 403 or 404 fails it, and so does a video that doesn't play smoothly in Sky-runtime.
+- The runner has no sound device, so the `play` level installs a virtual one, VB-CABLE. Without it, videos play without their audio and an audio track doesn't play.
 - On GitHub, the results are in the `results` artifact of each run.
 
 GitHub's servers don't answer like a home connection, and some sites can refuse them, so the CI has its own baseline in `test/baseline-ci.tsv`. To update it, download `all.tsv` from the `results` artifact of a run you trust, then:

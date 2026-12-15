@@ -31,6 +31,10 @@ jobs:
           key: client-${{ github.run_id }}
           restore-keys: client-
 
+      # NOTE: Without a sound device, Sky plays videos without their audio, and audio not at all.
+      - uses: LABSN/sound-ci-helpers@8d23f568d34e481a2ce2bc94445795476d29b53a # v1.0.5
+        if: (inputs.level || 'play') == 'play'
+
       - shell: bash
         env:
           LEVEL: ${{ inputs.level || 'play' }}
