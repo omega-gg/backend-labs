@@ -101,18 +101,6 @@ fi
 
 cd Sky-runtime
 
-# NOTE: This switches Sky from VLC to FFmpeg, so it comes after clientVBML.
-sh 3rdparty.sh $platform all
-
-cd ../Sky
-
-sh configure.sh $platform
-
-# NOTE: This also gathers Qt and the other libraries in Sky/deploy.
-sh build.sh $platform tools
-
-cd ../Sky-runtime
-
 sh configure.sh $platform
 
 sh build.sh $platform
