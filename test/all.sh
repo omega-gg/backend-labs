@@ -52,10 +52,15 @@ else
     level=${1:-extract}
 fi
 
-# NOTE: The backends run at the same time, so this takes as long as the slowest one.
+# NOTE: The backends run at the same time, so this takes as long as the slowest one. Each one
+#       prints its results when it's done.
 for script in $scripts; do
 
-    sh "$directory/$script.sh" $level $2 > "$results/$script.txt" 2>&1 &
+    {
+        sh "$directory/$script.sh" $level $2 > "$results/$script.txt" 2>&1
+
+        cat "$results/$script.txt"
+    } &
 done
 
 wait
@@ -65,13 +70,8 @@ if [ "$1" = "play" ]; then
 
     for script in $scripts; do
 
-        sh "$directory/$script.sh" "$@" >> "$results/$script.txt" 2>&1
+        sh "$directory/$script.sh" "$@" 2>&1 | tee -a "$results/$script.txt"
     done
 fi
-
-for script in $scripts; do
-
-    cat "$results/$script.txt"
-done
 
 summary
