@@ -27,7 +27,7 @@ jobs:
         with:
           path: |
             build/ci/bin
-            build/ci/sky
+            build/ci/player
           key: client-${{ github.run_id }}
           restore-keys: client-
 
@@ -42,7 +42,7 @@ jobs:
         with:
           path: |
             build/ci/bin
-            build/ci/sky
+            build/ci/player
           key: client-${{ github.run_id }}
 
       - uses: actions/upload-artifact@v7

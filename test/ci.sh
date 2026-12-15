@@ -34,7 +34,10 @@ fi
 # Builds
 #--------------------------------------------------------------------------------------------------
 
-version=$(for name in clientVBML Sky-runtime Sky; do git ls-remote $source/$name HEAD | cut -f1; done)
+version=$(for name in clientVBML Sky-runtime Sky; do
+
+    git ls-remote $source/$name HEAD | cut -f1
+done)
 
 if [ "$(cat build/ci/bin/version 2> /dev/null)" != "$version" ]; then
 
@@ -58,5 +61,5 @@ fi
 # Tests
 #--------------------------------------------------------------------------------------------------
 
-CLIENT_BIN="$root/build/ci/bin" SKY_BIN="$root/build/ci/sky" BASELINE="$root/test/baseline-ci.tsv" \
-    sh test/all.sh "$level"
+CLIENT_BIN="$root/build/ci/bin" SKY_BIN="$root/build/ci/player" \
+BASELINE="$root/test/baseline-ci.tsv" sh test/all.sh "$level"

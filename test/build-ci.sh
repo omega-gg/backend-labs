@@ -2,7 +2,7 @@
 set -e
 
 # Builds clientVBML and Sky-runtime in build/ci on Windows, and puts them in build/ci/bin and
-# build/ci/sky. It takes a while the first time, because it downloads Qt and the other
+# build/ci/player. It takes a while the first time, because it downloads Qt and the other
 # dependencies.
 
 #--------------------------------------------------------------------------------------------------
@@ -105,13 +105,13 @@ sh configure.sh $platform
 
 sh build.sh $platform
 
-sky=../sky
+player=../player
 
-rm -rf $sky
+rm -rf $player
 
-mkdir $sky
+mkdir $player
 
-cp -r ../Sky/deploy/. bin/. $sky
+cp -r ../Sky/deploy/. bin/. $player
 
 # NOTE: The player needs neither the git of the runtime nor its storage.
-rm -rf $sky/git $sky/storage
+rm -rf $player/git $player/storage

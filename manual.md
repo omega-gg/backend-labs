@@ -24,7 +24,7 @@ If you don't have these builds, this script makes both. It takes a while the fir
 
 ```sh
 sh test/build-ci.sh
-CLIENT_BIN=$PWD/build/ci/bin SKY_BIN=$PWD/build/ci/sky sh test/all.sh
+CLIENT_BIN=$PWD/build/ci/bin SKY_BIN=$PWD/build/ci/player sh test/all.sh
 ```
 
 Don't use a build made with `sh build.sh <platform> all` or `deploy`. A deploy build ignores the local backends and downloads the public ones, and the tests stop when they see that.
