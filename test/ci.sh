@@ -1,10 +1,10 @@
 #!/bin/sh
 set -e
 
-# Runs what the CI runs, on Windows. It builds clientVBML when clientVBML or Sky changed, and
-# compares the results with the CI baseline.
+# Runs what the CI runs, on Windows. It builds clientVBML and Sky-runtime when one of them or Sky
+# changed, and compares the results with the CI baseline.
 #
-# Usage: sh ci.sh [stream | extract | throttle | measure]
+# Usage: sh ci.sh [play | stream | extract | throttle | measure]
 
 #--------------------------------------------------------------------------------------------------
 # Settings
@@ -12,7 +12,7 @@ set -e
 
 root=$(dirname "$(dirname "$(readlink -f "$0")")")
 
-level=${1:-stream}
+level=${1:-play}
 
 source="https://github.com/omega-gg"
 
@@ -31,14 +31,14 @@ if [ "$level" = "measure" ]; then
 fi
 
 #--------------------------------------------------------------------------------------------------
-# clientVBML
+# Builds
 #--------------------------------------------------------------------------------------------------
 
-version="$(git ls-remote $source/clientVBML HEAD | cut -f1) $(git ls-remote $source/Sky HEAD | cut -f1)"
+version=$(for name in clientVBML Sky-runtime Sky; do git ls-remote $source/$name HEAD | cut -f1; done)
 
 if [ "$(cat build/ci/bin/version 2> /dev/null)" != "$version" ]; then
 
-    sh test/build-client.sh
+    sh test/build-ci.sh
 
     echo "$version" > build/ci/bin/version
 fi
@@ -58,4 +58,5 @@ fi
 # Tests
 #--------------------------------------------------------------------------------------------------
 
-CLIENT_BIN="$root/build/ci/bin" BASELINE="$root/test/baseline-ci.tsv" sh test/all.sh "$level"
+CLIENT_BIN="$root/build/ci/bin" SKY_BIN="$root/build/ci/sky" BASELINE="$root/test/baseline-ci.tsv" \
+    sh test/all.sh "$level"

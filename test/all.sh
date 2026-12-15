@@ -44,19 +44,30 @@ export TEST_RESULTS
 scripts="failure duckduckgo youtube youtubemusic dailymotion vimeo twitter facebook odysee peertube iptv
          twitch tiktok soundcloud archive tmdb opensubtitles"
 
-# NOTE: The backends run at the same time, so this takes as long as the slowest one. Playback runs
-#       one by one, so that the windows don't compete for the machine.
+# NOTE: The play level checks the streams first.
+if [ "$1" = "play" ]; then
+
+    level=stream
+else
+    level=${1:-extract}
+fi
+
+# NOTE: The backends run at the same time, so this takes as long as the slowest one.
 for script in $scripts; do
 
-    if [ "$1" = "play" ]; then
-
-        sh "$directory/$script.sh" "$@" > "$results/$script.txt" 2>&1
-    else
-        sh "$directory/$script.sh" "$@" > "$results/$script.txt" 2>&1 &
-    fi
+    sh "$directory/$script.sh" $level $2 > "$results/$script.txt" 2>&1 &
 done
 
 wait
+
+# NOTE: Playback runs one by one, so that the windows don't compete for the machine.
+if [ "$1" = "play" ]; then
+
+    for script in $scripts; do
+
+        sh "$directory/$script.sh" "$@" >> "$results/$script.txt" 2>&1
+    done
+fi
 
 for script in $scripts; do
 

@@ -20,11 +20,11 @@ CLIENT_BIN=/path/to/clientVBML/bin sh test/all.sh
 
 The tests only use copies inside `build/`, so they never change your builds or their storage.
 
-If you don't have a clientVBML build, this one takes a while the first time and stays inside `build/`:
+If you don't have these builds, this script makes both. It takes a while the first time and stays inside `build/`:
 
 ```sh
-sh test/build-client.sh
-CLIENT_BIN=$PWD/build/ci/bin sh test/all.sh
+sh test/build-ci.sh
+CLIENT_BIN=$PWD/build/ci/bin SKY_BIN=$PWD/build/ci/sky sh test/all.sh
 ```
 
 Don't use a build made with `sh build.sh <platform> all` or `deploy`. A deploy build ignores the local backends and downloads the public ones, and the tests stop when they see that.
@@ -58,7 +58,7 @@ sh test/all.sh extract master   # uses the public backend repository, not the vb
 | --- | --- |
 | `extract` (default) | Sources, titles and entries come back, with time and request count |
 | `stream` | `extract`, and the highest quality and the audio of each track decode and download 1 MB |
-| `play` | Only the selected videos: they play for 5 s with no buffering, then seek |
+| `play` | `stream`, then the selected videos play for 5 s with no buffering, then seek. A backend script at this level only plays |
 
 ### When you suspect a problem
 
@@ -105,7 +105,7 @@ sh test/all.sh baseline
 The workflow in `.github/workflows/test.yml` is a thin wrapper around this script, which you can run yourself:
 
 ```sh
-sh test/ci.sh                   # builds clientVBML if needed, then runs the stream level
+sh test/ci.sh                   # builds clientVBML and Sky-runtime if needed, then runs the play level
 sh test/ci.sh extract           # with another level
 sh test/ci.sh measure           # how YouTube treats this network, with measure-youtube.sh
 ```
@@ -113,9 +113,8 @@ sh test/ci.sh measure           # how YouTube treats this network, with measure-
 It runs on every push and pull request, and once a day because sites change on their own. You can also start it from the Actions tab.
 
 - It tests the `vbml` folder of this repository, so a fix gets tested as soon as it's pushed here, long before it reaches a player.
-- It takes a while the first time, then clientVBML is only built again when clientVBML or Sky changes.
-- It runs the `stream` level, so a source that answers 403 or 404 fails it.
-- There is no `play` level, because it needs a Sky-runtime build and a screen.
+- It takes a while the first time, then clientVBML and Sky-runtime are only built again when one of them or Sky changes.
+- It runs the `play` level, so a source that answers 403 or 404 fails it, and so does a video that doesn't play smoothly in Sky-runtime.
 - On GitHub, the results are in the `results` artifact of each run.
 
 GitHub's servers don't answer like a home connection, and some sites can refuse them, so the CI has its own baseline in `test/baseline-ci.tsv`. To update it, download `all.tsv` from the `results` artifact of a run you trust, then:

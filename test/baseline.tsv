@@ -74,6 +74,7 @@ twitter	TRACK	OK	1743	4
 twitter	TRACK video 720	OK	1109	
 vimeo	FEED	OK	2122	3
 vimeo	TRACK	FAIL	1644	4
+vimeo	TRACK play 720	FAIL		
 youtube	FEED	OK	693	1
 youtube	FEED WEIRD	OK	789	1
 youtube	PLAYLIST	OK	993	1
