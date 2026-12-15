@@ -57,6 +57,8 @@ clientVBML crashed this way (exit code 139) on failed queries. It now defers the
 
 - qmake replaces the word `debug` in `DESTDIR` under `debug_and_release`, so a custom output folder can't have that word in its name.
 - A VPN or a filtering network makes blocked sites look like backend failures. All baselines have to come from an unfiltered network.
+- Odysee is blocked on the local network these tests run from, so only its CI results count.
+- On the CI's `stream` level, TikTok answers 403: its streams need the page's cookies, which Sky sends and curl doesn't, so it's `FAIL` in both baselines and `sh test/tiktok.sh play` checks it.
 - The first launch of a freshly built clientVBML is slower, 9.6 s against 4.5 s for the same query, and maybe security software scanning it. After a rebuild, the first run can time out on a few cases and is worth rerunning.
 - Not explained yet: on Twitch live channels, clientVBML sometimes leaves the track out of its output while the sources come through, so `TRACK LIVE` can pass on the title of the hub playlist.
 - Not explained yet: `sky` logs `ControllerCore::loadData: Failed to load .../bin/bin/skz/run/mport.sky` when running a script that starts with `import`. It looks like `import` gets misread, and playback still works.

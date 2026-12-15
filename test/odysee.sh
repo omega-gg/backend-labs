@@ -10,7 +10,7 @@
 
 begin odysee "$@"
 
-test "TRACK" "https://odysee.com/coldplay:e"
+test "TRACK" "https://odysee.com/@Odysee:8/FutureofOdyseeVideo:0"
 
 # NOTE: A video with HLS sources, its file is refused.
 test "TRACK HLS" \
