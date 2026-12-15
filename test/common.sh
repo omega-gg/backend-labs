@@ -13,13 +13,16 @@ root=$(dirname "$directory")
 CLIENT_BIN=${CLIENT_BIN:-$root/../clientVBML/bin}
 SKY_BIN=${SKY_BIN:-$root/../Sky-runtime/bin}
 
-# NOTE: Sky-runtime is a dev build, it loads the Qt libraries from here.
+# NOTE: A dev build of Sky-runtime loads the Qt libraries from here.
 QT_BIN=${QT_BIN:-$(ls -d "$root"/../3rdparty/*/Qt/*/bin 2> /dev/null | tail -1)}
 
-# NOTE: Applications load ../../backend from their folder, so these two read build/backend.
-client="$root/build/clientVBML/bin"
+# NOTE: Sky-runtime keeps its storage in its folder, so it plays from a copy.
 sky="$root/build/Sky-runtime/bin"
 backend="$root/build/backend"
+
+# NOTE: The applications load our backends from this index. On Windows it needs a real path.
+index=$(cd "$root" && { pwd -W 2> /dev/null || pwd | cut -c2-; })
+index="file:///$index/build/backend/index.vbml"
 
 results="$root/build/results"
 
@@ -42,15 +45,13 @@ export MSYS_NO_PATHCONV=1
 # Functions
 #--------------------------------------------------------------------------------------------------
 
-# Copies the applications and the backends in the build folder. Only the newer files get copied,
-# so a rebuild gets picked up and the next runs are quick.
+# Copies the backends in the build folder, and Sky-runtime at the play level. Only its newer files
+# get copied, so a rebuild gets picked up and the next runs are quick.
 #
 # 1: level, 2: labs for the vbml folder, master for the public backend repository.
 setup()
 {
-    mkdir -p "$client" "$backend" "$results"
-
-    cp -ru "$CLIENT_BIN"/. "$client"
+    mkdir -p "$backend" "$results"
 
     rm -f "$backend"/*.vbml
 
@@ -214,7 +215,8 @@ run()
 
     start=$(date +%s%N)
 
-    (cd "$work" && timeout "$timeout_client" "$client/clientVBML" "$2") > "$log.log" 2>&1
+    (cd "$work" && timeout "$timeout_client" "$CLIENT_BIN/clientVBML" --index="$index" "$2") \
+        > "$log.log" 2>&1
 
     code=$?
 
@@ -237,18 +239,6 @@ run()
 
     # NOTE: Every download gets logged as "Get <url>", POST requests included.
     requests=$(grep -ac '^Get http' "$log.log")
-
-    # NOTE: Then we are not testing the local backends, so the results would be misleading.
-    if grep -aq '^Get https://raw.githubusercontent.com/omega-gg/backend' "$log.log"; then
-
-        result "$1" "FAIL" "" "" "stopped, clientVBML downloaded its backends from GitHub"
-
-        echo "Check that it's not a deploy build, and that the versions match: sh test/lint.sh"
-
-        finish
-
-        exit 0
-    fi
 
     if [ -f "$work/output.vbml" ]; then
 
@@ -511,7 +501,9 @@ play()
     mkdir -p "$folder"
 
     rm -f "$folder/result.txt"
+    # NOTE: A deploy build uses this folder when it exists, and the storage of the user otherwise.
     rm -rf "$sky/storage"
+    mkdir "$sky/storage"
 
     # NOTE: On Windows we need a real path, because this one ends up in a QML string.
     path=$(cd "$folder" && { pwd -W 2> /dev/null || pwd; })
@@ -519,8 +511,8 @@ play()
     sed -e "s|@DIR@|$path/|" -e "s|@SOURCE@|$2|" -e "s|@QUALITY@|$3|" \
         -e "s|@SECONDS@|$PLAY_SECONDS|" "$directory/play.sky" > "$folder/player.sky"
 
-    (cd "$sky" && PATH="$QT_BIN:$PATH" timeout $((PLAY_SECONDS + 90)) ./sky "$path/player.sky") \
-        > "$folder/log.txt" 2>&1
+    (cd "$sky" && PATH="$QT_BIN:$PATH" timeout $((PLAY_SECONDS + 90)) \
+        ./sky --index="$index" "$path/player.sky") > "$folder/log.txt" 2>&1
 
     error=""
     playing=""

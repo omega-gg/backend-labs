@@ -31,7 +31,7 @@ Technical findings on reaching video bytes quickly from VBML. Numbers are measur
 
 - **Releasing a backend change:** bump its `version:`, update its row in `index.vbml`, bump the index `version:`, run `dist/generateLite.sh`.
 - **Comparison:** rows are compared with equality, not order, so a downgrade propagates too.
-- **Testing trap:** a row that differs from the file's `version:`, or from the stored index, downloads the file from GitHub `master` over the local copy, even in dev builds.
+- **Testing trap:** a row that differs from the file's `version:`, or from the stored index, downloads the file from GitHub `master` over the local copy, even in dev builds. `--index` skips that update.
 - **Index rows:** a row with a space in any field is silently dropped, because it must split into exactly 4 values.
 
 ### Where apps load backends
@@ -41,11 +41,11 @@ Technical findings on reaching video bytes quickly from VBML. Numbers are measur
 | Dev (`SK_BACKEND_LOCAL`) | Copies `<exe dir>/../../backend` to storage on every start, without an index update. MotionBox, MotionMonkey, tevolution and Sky-runtime also watch that folder and reload |
 | Deploy (`SK_DEPLOY`) | Copies the bundled `backend` on first run, then updates from GitHub `master` |
 
-There is no command line or environment override. Tests therefore run in a copied folder layout.
+clientVBML and Sky-runtime take `--index=<url>`, an index to load instead, with the backends next to it and no update. The tests pass `build/backend/index.vbml`, so any build tests the lab.
 
 `<exe dir>/../../backend` is the real repo (`omega-gg/backend`), and this one is the lab. A lab change goes there to be tried in an app and released: the file with CRLF endings, and the next index version of the real repo, which can be ahead of the lab.
 
-`sh build.sh <platform> all` makes a deploy build, because it ends with `build.sh <platform> deploy`. So testing local backends needs the separate steps, as in `test/build-ci.sh`.
+`sh build.sh <platform> all` makes a deploy build, because it ends with `build.sh <platform> deploy`. So testing local backends in another app needs the separate steps.
 
 ### Quitting from a handler
 
@@ -211,7 +211,7 @@ Since 1.0.136 the account uses the YouTube TV sign-in, the OAuth device flow: `l
 
   `test/anubis-webview` passes it with a browser, 2026-12-07: a hidden `QWebEnginePage` with its own user agent loads the search, clears Anubis and a Cloudflare check (`techaro.lol-anubis-auth` and `cf_clearance` cookies) in about 7 s, then a plain `QNetworkAccessManager` with those cookies and that user agent gets the search, the subtitle page and the zip from `dl.opensubtitles.org/en/download/sub/<id>`, with real subtitles and no VIP placeholder. WebEngine and the WebView2 backend of Qt WebView only come with MSVC Qt on Windows, the MinGW Qt has no WebView backend, Android has a native one. Sky builds that backend for MinGW, in `Sky/src/3rdparty/qtwebview2`.
 
-  Since 1.0.12 the search and the subtitle pages are `type web` queries on `www.opensubtitles.org`, fetched by Sky's `WLoaderWeb` (see `Sky/doc/loader-web.md`). The zip stays a default query on `dl.opensubtitles.org`, which serves it without a challenge. The `dl.` pages redirect to `www.`, so the sources moved there, and `QUERY_ITEM`, `validate` and the index row only accept `opensubtitles.org`, so an old `dl.` source no longer matches. From `Sky-runtime/test/sky-subtitle.sky "Modern Times" label=french`, 2026-12-08, one run on a cold profile: 15 results in 3.8 s, challenges included, then the subtitle page and the zip in 0.9 s, with real French subtitles. clientVBML registers `WLoaderWeb` too, so `test/opensubtitles.sh` passes, locally in 3.2 to 4 s and on the CI on 2026-12-10, whose runner has WebView2. `test/build-ci.sh` deploys its runtime: Gui, Quick, Widgets, WebView, the platform plugin, the QML modules and the `webview` folder.
+  Since 1.0.12 the search and the subtitle pages are `type web` queries on `www.opensubtitles.org`, fetched by Sky's `WLoaderWeb` (see `Sky/doc/loader-web.md`). The zip stays a default query on `dl.opensubtitles.org`, which serves it without a challenge. The `dl.` pages redirect to `www.`, so the sources moved there, and `QUERY_ITEM`, `validate` and the index row only accept `opensubtitles.org`, so an old `dl.` source no longer matches. From `Sky-runtime/test/sky-subtitle.sky "Modern Times" label=french`, 2026-12-08, one run on a cold profile: 15 results in 3.8 s, challenges included, then the subtitle page and the zip in 0.9 s, with real French subtitles. clientVBML registers `WLoaderWeb` too, so `test/opensubtitles.sh` passes, locally in 3.2 to 4 s and on the CI on 2026-12-10, whose runner has WebView2. The Azure build that the CI downloads ships WebView and its `webview` folder.
 - **TikTok:** see below.
 
 ### TikTok

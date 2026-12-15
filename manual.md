@@ -7,8 +7,8 @@ How to test the VBML backends from a bash command line. On Windows, use Git Bash
 | Tool | For | Required |
 | --- | --- | --- |
 | `curl`, `git` | everything | yes |
-| A dev build of [clientVBML](https://github.com/omega-gg/clientVBML) | all the tests | yes |
-| [Sky-runtime](https://github.com/omega-gg/Sky-runtime) built, with Qt in `../3rdparty` or `QT_BIN` | `play` level | for `play` |
+| A build of [clientVBML](https://github.com/omega-gg/clientVBML) with `--index` | all the tests | yes |
+| A build of [Sky-runtime](https://github.com/omega-gg/Sky-runtime) with `--index`, Qt in `../3rdparty` or `QT_BIN` for a dev build | `play` level | for `play` |
 | `ffprobe` in your `PATH` | codec checks, `throttle` level | no, skipped without it |
 | `gdb` in your `PATH` | `backtrace.sh` | no |
 
@@ -18,16 +18,9 @@ The tests look for these builds next to this repository, in `../clientVBML/bin` 
 CLIENT_BIN=/path/to/clientVBML/bin sh test/all.sh
 ```
 
-The tests only use copies inside `build/`, so they never change your builds or their storage.
+A dev build or a deploy build both work: the tests pass `--index`, so they load the backends from `build/` and never update them. clientVBML runs in `build/`, and Sky-runtime plays from a copy there, so your Sky-runtime and its storage don't change.
 
-If you don't have these builds, this script makes both. It takes a while the first time and stays inside `build/`:
-
-```sh
-sh test/build-ci.sh
-CLIENT_BIN=$PWD/build/ci/bin SKY_BIN=$PWD/build/ci/player sh test/all.sh
-```
-
-Don't use a build made with `sh build.sh <platform> all` or `deploy`. A deploy build ignores the local backends and downloads the public ones, and the tests stop when they see that.
+If you don't have these builds, `sh test/ci.sh` downloads the latest ones from Azure, like the CI.
 
 Use an unfiltered network. A VPN or a company network can block video sites, and those blocks look like backend failures.
 
@@ -105,7 +98,7 @@ sh test/all.sh baseline
 The workflow in `.github/workflows/test.yml` is a thin wrapper around this script, which you can run yourself:
 
 ```sh
-sh test/ci.sh                   # builds clientVBML and Sky-runtime if needed, then runs the play level
+sh test/ci.sh                   # downloads clientVBML and Sky-runtime, then runs the play level
 sh test/ci.sh extract           # with another level
 sh test/ci.sh measure           # how YouTube treats this network, with measure-youtube.sh
 ```
@@ -113,7 +106,7 @@ sh test/ci.sh measure           # how YouTube treats this network, with measure-
 It runs on every push and pull request, and once a day because sites change on their own. You can also start it from the Actions tab.
 
 - It tests the `vbml` folder of this repository, so a fix gets tested as soon as it's pushed here, long before it reaches a player.
-- It takes a while the first time, then clientVBML and Sky-runtime are only built again when one of them or Sky changes.
+- It takes the latest Windows builds of clientVBML and Sky-runtime that passed on Azure, so a change there gets tested once its Azure build passes.
 - It runs the `play` level, so a source that answers 403 or 404 fails it, and so does a video that doesn't play smoothly in Sky-runtime.
 - The runner has no sound device, so the `play` level installs a virtual one, VB-CABLE. Without it, videos play without their audio and an audio track doesn't play.
 - On GitHub, the results are in the `results` artifact of each run.

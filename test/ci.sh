@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Runs what the CI runs, on Windows. It builds clientVBML and Sky-runtime when one of them or Sky
-# changed, and compares the results with the CI baseline.
+# Runs what the CI runs, on Windows. It downloads the latest builds of clientVBML and Sky-runtime
+# that passed on Azure, and compares the results with the CI baseline.
 #
 # Usage: sh ci.sh [play | stream | extract | throttle | measure]
 
@@ -13,8 +13,6 @@ set -e
 root=$(dirname "$(dirname "$(readlink -f "$0")")")
 
 level=${1:-play}
-
-source="https://github.com/omega-gg"
 
 cd "$root"
 
@@ -34,17 +32,38 @@ fi
 # Builds
 #--------------------------------------------------------------------------------------------------
 
-version=$(for name in clientVBML Sky-runtime Sky; do
+# NOTE: The latest build of master that passed.
+latest="branchName=refs/heads/master&resultFilter=succeeded&\$top=1&api-version=7.0"
 
-    git ls-remote $source/$name HEAD | cut -f1
-done)
+names="clientVBML"
 
-if [ "$(cat build/ci/bin/version 2> /dev/null)" != "$version" ]; then
+# NOTE: Only the play level needs Sky-runtime.
+if [ "$level" = "play" ]; then
 
-    sh test/build-ci.sh
-
-    echo "$version" > build/ci/bin/version
+    names="$names Sky-runtime"
 fi
+
+mkdir -p build/ci
+
+for name in $names; do
+
+    api="https://dev.azure.com/bunjee/$name/_apis/build/builds"
+
+    id=$(curl -sf "$api?$latest" | grep -o '"id":[0-9]*,"buildNumber"' | grep -o '[0-9]*')
+
+    url=$(curl -sf "$api/$id/artifacts?artifactName=$name-win64-qt6&api-version=7.0" \
+          | grep -o '"downloadUrl":"[^"]*' | cut -d'"' -f4)
+
+    echo "$name build $id"
+
+    # NOTE: This gets the zip inside the artifact, instead of a zip of the artifact.
+    curl -sfL "${url%zip}file&subPath=/$name.zip" -o "build/ci/$name.zip"
+
+    rm -rf "build/ci/$name"
+
+    # NOTE: The git of Sky-runtime is half of it, and we don't need it.
+    unzip -q "build/ci/$name.zip" -x "git/*" -d "build/ci/$name"
+done
 
 #--------------------------------------------------------------------------------------------------
 # ffprobe
@@ -61,5 +80,5 @@ fi
 # Tests
 #--------------------------------------------------------------------------------------------------
 
-CLIENT_BIN="$root/build/ci/bin" SKY_BIN="$root/build/ci/player" \
+CLIENT_BIN="$root/build/ci/clientVBML" SKY_BIN="$root/build/ci/Sky-runtime" \
 BASELINE="$root/test/baseline-ci.tsv" sh test/all.sh "$level"

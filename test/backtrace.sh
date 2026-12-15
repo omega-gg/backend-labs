@@ -6,15 +6,7 @@ set -e
 #
 # Usage: sh backtrace.sh <url | query>
 
-#--------------------------------------------------------------------------------------------------
-# Settings
-#--------------------------------------------------------------------------------------------------
-
-root=$(dirname "$(dirname "$(readlink -f "$0")")")
-
-CLIENT_BIN=${CLIENT_BIN:-$root/../clientVBML/bin}
-
-export MSYS_NO_PATHCONV=1
+. "$(dirname "$(readlink -f "$0")")/common.sh"
 
 #--------------------------------------------------------------------------------------------------
 # Syntax
@@ -31,14 +23,10 @@ fi
 # Run
 #--------------------------------------------------------------------------------------------------
 
-client="$root/build/clientVBML/bin"
+mkdir -p "$root/build/backtrace"
 
-mkdir -p "$client"
-
-cp -r "$CLIENT_BIN"/. "$client"
-
-cd "$client"
+cd "$root/build/backtrace"
 
 rm -rf storage
 
-gdb -q -batch -ex run -ex "bt 20" --args ./clientVBML "$1"
+gdb -q -batch -ex run -ex "bt 20" --args "$CLIENT_BIN/clientVBML" --index="$index" "$1"
