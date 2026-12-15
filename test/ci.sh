@@ -1,8 +1,8 @@
 #!/bin/sh
 set -e
 
-# Runs what the CI runs, on Windows. It downloads the latest builds of clientVBML and Sky-runtime
-# that passed on Azure, and compares the results with the CI baseline.
+# Runs what the CI runs, on Windows. It downloads the latest Windows builds of clientVBML and
+# Sky-runtime from Azure, and compares the results with the CI baseline.
 #
 # Usage: sh ci.sh [play | stream | extract | throttle | measure]
 
@@ -32,8 +32,8 @@ fi
 # Builds
 #--------------------------------------------------------------------------------------------------
 
-# NOTE: The latest build of master that passed.
-latest="branchName=refs/heads/master&resultFilter=succeeded&\$top=1&api-version=7.0"
+# NOTE: An artifact is there as soon as its job passed, even when other jobs are still running.
+latest="branchName=refs/heads/master&queryOrder=queueTimeDescending&\$top=10&api-version=7.0"
 
 names="clientVBML"
 
@@ -49,10 +49,15 @@ for name in $names; do
 
     api="https://dev.azure.com/bunjee/$name/_apis/build/builds"
 
-    id=$(curl -sf "$api?$latest" | grep -o '"id":[0-9]*,"buildNumber"' | grep -o '[0-9]*')
+    ids=$(curl -sf "$api?$latest" | grep -o '"id":[0-9]*,"buildNumber"' | grep -o '[0-9]*')
 
-    url=$(curl -sf "$api/$id/artifacts?artifactName=$name-win64-qt6&api-version=7.0" \
-          | grep -o '"downloadUrl":"[^"]*' | cut -d'"' -f4)
+    for id in $ids; do
+
+        url=$(curl -sf "$api/$id/artifacts?artifactName=$name-win64-qt6&api-version=7.0" \
+              | grep -o '"downloadUrl":"[^"]*' | cut -d'"' -f4)
+
+        [ -n "$url" ] && break
+    done
 
     echo "$name build $id"
 

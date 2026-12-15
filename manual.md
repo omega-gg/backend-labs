@@ -107,7 +107,7 @@ sh test/ci.sh measure           # how YouTube treats this network, with measure-
 It runs on every push and pull request, and once a day because sites change on their own. You can also start it from the Actions tab.
 
 - It tests the `vbml` folder of this repository, so a fix gets tested as soon as it's pushed here, long before it reaches a player.
-- It takes the latest Windows builds of clientVBML and Sky-runtime that passed on Azure, so a change there gets tested once its Azure build passes.
+- It takes the latest Windows builds of clientVBML and Sky-runtime on Azure, as soon as their own job passed, even when other platforms are still building.
 - It runs the `play` level, so a source that answers 403 or 404 fails it, and so does a video that doesn't play smoothly in Sky-runtime.
 - The runner has no sound device, so the `play` level installs a virtual one, VB-CABLE. Without it, videos play without their audio and an audio track doesn't play.
 - On GitHub, the results are in the `results` artifact of each run.
