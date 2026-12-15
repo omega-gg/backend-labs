@@ -62,7 +62,7 @@ for name in $names; do
     rm -rf "build/ci/$name"
 
     # NOTE: The git of Sky-runtime is half of it, and we don't need it.
-    unzip -q "build/ci/$name.zip" -x "git/*" -d "build/ci/$name"
+    7z x "build/ci/$name.zip" -o"build/ci/$name" -x!git > /dev/null
 done
 
 #--------------------------------------------------------------------------------------------------

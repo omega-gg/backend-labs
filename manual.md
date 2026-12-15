@@ -11,6 +11,7 @@ How to test the VBML backends from a bash command line. On Windows, use Git Bash
 | A build of [Sky-runtime](https://github.com/omega-gg/Sky-runtime) with `--index`, Qt in `../3rdparty` or `QT_BIN` for a dev build | `play` level | for `play` |
 | `ffprobe` in your `PATH` | codec checks, `throttle` level | no, skipped without it |
 | `gdb` in your `PATH` | `backtrace.sh` | no |
+| `7z` in your `PATH` | `ci.sh` | for `ci.sh` |
 
 The tests look for these builds next to this repository, in `../clientVBML/bin` and `../Sky-runtime/bin`. If yours are somewhere else, set `CLIENT_BIN` and `SKY_BIN`:
 
