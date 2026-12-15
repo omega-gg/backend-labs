@@ -19,4 +19,6 @@ test "FEED" "https://www.facebook.com/starcraftremasterizado/videos"
 
 test "RELATED" "vbml:run?backend=facebook&method=related&label=tracks&q=1832812847552846"
 
+play "TRACK" "https://www.facebook.com/watch/?v=1832812847552846" 720
+
 finish

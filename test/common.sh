@@ -13,6 +13,9 @@ root=$(dirname "$directory")
 CLIENT_BIN=${CLIENT_BIN:-$root/../clientVBML/bin}
 SKY_BIN=${SKY_BIN:-$root/../Sky-runtime/bin}
 
+# NOTE: Sky-runtime is a dev build, it loads the Qt libraries from here.
+QT_BIN=${QT_BIN:-$(ls -d "$root"/../3rdparty/*/Qt/*/bin 2> /dev/null | tail -1)}
+
 # NOTE: Applications load ../../backend from their folder, so these two read build/backend.
 client="$root/build/clientVBML/bin"
 sky="$root/build/Sky-runtime/bin"
@@ -516,7 +519,8 @@ play()
     sed -e "s|@DIR@|$path/|" -e "s|@SOURCE@|$2|" -e "s|@QUALITY@|$3|" \
         -e "s|@SECONDS@|$PLAY_SECONDS|" "$directory/play.sky" > "$folder/player.sky"
 
-    (cd "$sky" && timeout $((PLAY_SECONDS + 90)) ./sky "$path/player.sky") > "$folder/log.txt" 2>&1
+    (cd "$sky" && PATH="$QT_BIN:$PATH" timeout $((PLAY_SECONDS + 90)) ./sky "$path/player.sky") \
+        > "$folder/log.txt" 2>&1
 
     error=""
     playing=""

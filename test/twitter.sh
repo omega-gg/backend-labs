@@ -12,4 +12,6 @@ begin twitter "$@"
 
 test "TRACK" "https://twitter.com/3unjee/status/1417025477924040708"
 
+play "TRACK" "https://twitter.com/3unjee/status/1417025477924040708" 720
+
 finish

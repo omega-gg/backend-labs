@@ -8,7 +8,7 @@ How to test the VBML backends from a bash command line. On Windows, use Git Bash
 | --- | --- | --- |
 | `curl`, `git` | everything | yes |
 | A dev build of [clientVBML](https://github.com/omega-gg/clientVBML) | all the tests | yes |
-| [Sky-runtime](https://github.com/omega-gg/Sky-runtime) built, with Qt and MinGW in your `PATH` | `play` level | for `play` |
+| [Sky-runtime](https://github.com/omega-gg/Sky-runtime) built, with Qt in `../3rdparty` or `QT_BIN` | `play` level | for `play` |
 | `ffprobe` in your `PATH` | codec checks, `throttle` level | no, skipped without it |
 | `gdb` in your `PATH` | `backtrace.sh` | no |
 

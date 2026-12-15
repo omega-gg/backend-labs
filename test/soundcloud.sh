@@ -23,4 +23,6 @@ test "SEARCH PEOPLE" "vbml:run?backend=soundcloud&method=search&label=people&q=c
 
 test "SEARCH PLAYLISTS" "vbml:run?backend=soundcloud&method=search&label=playlists&q=chillwave"
 
+play "TRACK" "https://soundcloud.com/bigwild/sylvan-esso-hey-mami-big-wild-remix" 720
+
 finish
