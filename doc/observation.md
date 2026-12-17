@@ -76,3 +76,15 @@ or AV1 up to 1080p.
 - **yt-dlp:** in `reference/yt-dlp/yt_dlp/extractor/archiveorg.py`, its formats and thumbnails
   are `https://archive.org/download/<item>/<file>` too, from the `files` of `metadata/<item>`, and
   it never reads `d1`, `server` or `dir`.
+
+## YouTube account Shorts, 2026-12-17
+
+The first page of each account feed, with the TV client and a signed-in account:
+
+- **History:** 15 tiles, all `TILE_CONTENT_TYPE_VIDEO`. 5 of them are Shorts, which only shows in
+  their `reelWatchEndpoint`, so they were already listed.
+- **Subscriptions:** 30 video tiles, 15 of them in the `Most relevant` shelf we skip, then a shelf
+  of 15 `TILE_CONTENT_TYPE_SHORTS` tiles with the same `contentId` and title fields. They were
+  skipped until 1.0.142, so the page gave 15 tracks instead of 30.
+- **Recommendations:** 20 video tiles and no Shorts.
+- **Covers:** the 6 Shorts tried all have a `maxresdefault.jpg`.

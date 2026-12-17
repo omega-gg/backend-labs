@@ -184,7 +184,7 @@ The backend lists the `captionTracks` of the player answer, with their `baseUrl`
 
 ### Account
 
-Since 1.0.136 the account uses the YouTube TV sign-in, the OAuth device flow: `login` gets a code that the user enters on the link page, `poll` waits at the given interval, plus 5 s on `slow_down`, then `name` reads the account name once. `refresh` keeps the same refresh token, and `logout` revokes it with the token in the body, so it stays out of the logs. History and Subscriptions are feeds and Recommendations a playlist, all `view` queries to `browse`, which only answers them for the TVHTML5 client with the bearer token. They read the `tileRenderer` videos, skip channels, shorts and duplicates, and load 5 pages. Subscriptions skips its `Most relevant` shelf. A video watched in part gets `#t=` to resume. None of this is in the tests, they have no account.
+Since 1.0.136 the account uses the YouTube TV sign-in, the OAuth device flow: `login` gets a code that the user enters on the link page, `poll` waits at the given interval, plus 5 s on `slow_down`, then `name` reads the account name once. `refresh` keeps the same refresh token, and `logout` revokes it with the token in the body, so it stays out of the logs. History and Subscriptions are feeds and Recommendations a playlist, all `view` queries to `browse`, which only answers them for the TVHTML5 client with the bearer token. They read the `tileRenderer` videos and shorts, skip channels and duplicates, and load 5 pages. Subscriptions skips its `Most relevant` shelf. A video watched in part gets `#t=` to resume. None of this is in the tests, they have no account.
 
 ### Known issues in youtube.vbml
 
