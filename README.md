@@ -20,6 +20,7 @@ Those extractors aim to list everything a site offers. We aim to reach the video
 | `resync.lock` | Our commit and the public commit of the last resync |
 | `vbml/` | Our backends, synced with the public backend repository from time to time |
 | `reference/` | Clones of yt-dlp, NewPipeExtractor and YoutubeExplode, not committed here |
+| `reference.lock` | The commit of each reference project we last read |
 
 ## Setup
 
@@ -27,7 +28,7 @@ The clones keep their own history, which keeps this repository small.
 
 ```sh
 sh setup.sh    # clones reference
-sh pull.sh     # pulls reference, reports YouTube client changes
+sh pull.sh     # pulls reference, records its commits, reports YouTube client changes
 ```
 
 ## Using the reference projects
