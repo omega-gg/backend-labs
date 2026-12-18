@@ -111,3 +111,18 @@ for the whole URL: FFmpeg retried it for 11 s and kept getting it.
 - **Not the format:** the opus and AAC audio, with or without `xtags=drc=1`, failed alike.
 - **With 1.0.143:** 14 cold starts of `aqz-KE-bpKQ` on the phone, 5 of them got a visitor in the
   experiment and asked for another one, and all 14 played with sound.
+- **The retry is luck:** the new visitor can be in the experiment too. Out of 6 retries by hand,
+  1 was, and `sh test/youtube.sh stream` got 2 audio 403 out of 27 tracks.
+- **Other sources, from `sh test/measure-youtube-experiment.sh`:** with a visitor in the
+  experiment, IOS_PRODUCER served whole files on 3 tries, but only H.264 and AAC up to 1080p. The
+  HLS segments of the VISIONOS `hlsManifestUrl` served whole, first, middle and last, on 3 videos,
+  up to 2160p60 VP9 with separate AAC audio.
+- **PO tokens don't help, from `node --use-system-ca test/potoken/test.mjs`:** tokens minted with
+  BotGuard, from the visitor for the URL and from the video for the player request, left the
+  VISIONOS ranges at 403. For a visitor in the experiment ANDROID, IOS and MWEB only return a
+  `serverAbrStreamingUrl`, SABR, with no stream URL, and yt-dlp warns of a "SABR-only streaming
+  experiment". Only itag 18, 360p, keeps a URL, and it serves whole with or without a token, so
+  it can't tell whether a token is valid.
+- **NewPipe:** NewPipeExtractor also uses VISIONOS with a new visitor and no token, and has the
+  same 403 after about a minute, its pinned issue #13824 since 2026-10. Its PO token provider does
+  nothing until it supports SABR.
