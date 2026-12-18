@@ -150,6 +150,10 @@ From one run of `sh test/measure-youtube.sh`, on `aqz-KE-bpKQ`, 2026-11-04. The 
 
 Open-ended requests are paced at about 2x playback rate, and 10 MB ranges are not. `WFfmpegPlayer.cpp` already requests 10 MB at a time for this reason. Whether the VLC path chunks too is not verified.
 
+### Visitor experiment
+
+Some visitors get stream URLs with `52227522` in their `fexp` parameter, an experiment that can limit each source to about its first minute: googlevideo then answers 403 to any range past it. The experiment comes with the `visitorData`, so since 1.0.143 a player answer holding `52227522` makes the backend ask `sw.js_data` for a new visitor, with id 6, and the player again. That second answer has id -1 and is kept whatever it holds, and a visitor still in the experiment is replaced at the next source. This only lowers the odds of a 403: the lasting fix is SABR support, which YouTube pushes on these visitors (a FIXME in `youtube.vbml`). The measures are in `doc/observation.md`.
+
 ### Format selection
 
 `youtube.vbml` returns AV1 at every quality for regular videos, even where AVC exists at 720p and 1080p, because the last mp4 entry for a quality wins and AV1 comes after AVC. `sh test/youtube.sh stream` shows the codec. Live streams are H.264.

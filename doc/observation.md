@@ -88,3 +88,26 @@ The first page of each account feed, with the TV client and a signed-in account:
   skipped until 1.0.142, so the page gave 15 tracks instead of 30.
 - **Recommendations:** 20 video tiles and no Shorts.
 - **Covers:** the 6 Shorts tried all have a `maxresdefault.jpg`.
+
+## YouTube visitor experiment, 2026-12-18
+
+MotionMonkey on Android played some YouTube videos without sound, with FFmpeg's
+`HTTP error 403 Forbidden` on the audio, more often after switching between videos. The 403 is
+for the whole URL: FFmpeg retried it for 11 s and kept getting it.
+
+- **The experiment:** every failing URL had `52227522` in `fexp`, and the working ones
+  `52227521` or neither. One visitor kept the same `fexp` on 4 player requests, and about 4 in 10
+  new visitors were in it, on the phone and from a PC.
+- **The limit:** for `aqz-KE-bpKQ` in the experiment, the largest range that worked from byte 0 was
+  64.5 s of itag 251 and 140, about 1.04 MB, and 69.4 s of itag 399, 14.9 MB. On 4 videos it was
+  33 to 69 s depending on the format. A 256 KB range past it, at a quarter, half or the end of the
+  file, also got 403, and 512 KB chunks from the start stopped after 1 MB of audio. So smaller
+  requests don't help, only another visitor does.
+- **Why the audio:** FFmpeg asks 10 MB at a time, which covers the whole 10 MB audio file of
+  `aqz-KE-bpKQ` and only the first 10 MB of its 136 MB video. The video played alone, and would
+  have stopped after about a minute.
+- **Not every video:** `dQw4w9WgXcQ` served its whole audio in the experiment, from the PC and on
+  the phone. The ID only shows in the stream URLs of the answer.
+- **Not the format:** the opus and AAC audio, with or without `xtags=drc=1`, failed alike.
+- **With 1.0.143:** 14 cold starts of `aqz-KE-bpKQ` on the phone, 5 of them got a visitor in the
+  experiment and asked for another one, and all 14 played with sound.
