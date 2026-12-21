@@ -136,5 +136,9 @@ for the whole URL: FFmpeg retried it for 11 s and kept getting it.
   no `searchVideos`.
 - **With 1.0.36:** `starcraft` and `dark souls` got 40 channels each. For videos, `starcraft` got
   51, `zerator` 25, `pokémon red` 23 and `dark souls` 21, without duplicates.
+- **With 1.0.37:** the 40 channels of `searchUsers` were nearly all offline, 0 live for `starcraft`
+  and 1 for `gta 6`, `zerator` and `dark souls`. `searchStreams` answers too and only lists live
+  channels, 40 of them for `starcraft`, `gta 6` and `dark souls`, 12 for `zerator`. `searchUsers`
+  puts the exact channel first, so its first 3 are kept.
 - **curl is not a valid check:** its requests to `gql.twitch.tv` got `"data":{}` for every query,
   even an unknown field, while clientVBML got real answers at the same time.
