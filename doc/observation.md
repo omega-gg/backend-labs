@@ -126,3 +126,15 @@ for the whole URL: FFmpeg retried it for 11 s and kept getting it.
 - **NewPipe:** NewPipeExtractor also uses VISIONOS with a new visitor and no token, and has the
   same 403 after about a minute, its pinned issue #13824 since 2026-10. Its PO token provider does
   nothing until it supports SABR.
+
+## Twitch search, 2026-12-21
+
+- **The failure:** `searchFor` answered `failed integrity check`, code `IntegrityCheckFailed`, with
+  `"searchFor":null`, for `mobile_web` and `web`. Both searches listed only the hub, and the tests
+  still passed because it counted as an entry. They now fail with "only the hub".
+- **What still answers:** `searchUsers` and `searchCategories`, with the same client id. There is
+  no `searchVideos`.
+- **With 1.0.36:** `starcraft` and `dark souls` got 40 channels each. For videos, `starcraft` got
+  51, `zerator` 25, `pokémon red` 23 and `dark souls` 21, without duplicates.
+- **curl is not a valid check:** its requests to `gql.twitch.tv` got `"data":{}` for every query,
+  even an unknown field, while clientVBML got real answers at the same time.

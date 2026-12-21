@@ -407,6 +407,13 @@ test()
             status="FAIL"
 
             details="no entries"
+
+        # NOTE: Some backends add a link to their hub, even when they find nothing.
+        elif has '^ *source:' && ! grep -a '^ *source:' "$work/output.vbml" | grep -qv '/hub/'; then
+
+            status="FAIL"
+
+            details="only the hub"
         fi;;
     esac
 
